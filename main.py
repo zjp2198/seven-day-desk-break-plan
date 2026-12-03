@@ -23,11 +23,21 @@ PLAN = (
     "Sun - Rest: one 5-minute walk plus the breathing reset x5. Repeat next week."
 )
 
-def main():
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
+EXPECTED_CHARS = 970
+EXPECTED_LINES = 8  # one intro line plus one line per day, Mon-Sun
+
+def write_entry(out_dir, text):
+    """Write *text* to entry.txt inside *out_dir* (creating it first)."""
+    assert len(text) == EXPECTED_CHARS, f"entry must be {EXPECTED_CHARS} chars, got {len(text)}"
+    assert text.count("\n") == EXPECTED_LINES - 1, "entry must have exactly one line per day plus intro"
+    assert not text.endswith("\n"), "entry must not end with a trailing newline"
     os.makedirs(out_dir, exist_ok=True)
     with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as f:
-        f.write(PLAN)
+        f.write(text)
+
+def main():
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
+    write_entry(out_dir, PLAN)
 
 if __name__ == "__main__":
     main()
